@@ -49,6 +49,7 @@ Can advance in the following way:
 15. [ ] Localization
 
 ## Runtime Flow
+Complexity will be in the form of `#T#C#A` where `#A` is the number of actions, `#C` is the number of conditions, and `#T` is the number of triggers. Some actions are appended to any other trigger, and some actions are part of the additional trigger. This helps identify which operations will be more performant than others.
 
 ### Main program
 Call `main()` once, when main returns the program ends, just like an actual program. In order to stay in the program, it needs to keep itself in an infinite loop and use `yield()`.
@@ -70,9 +71,25 @@ Variables only used in LHS of expressions or in comparisons can exist anywhere. 
 
 It is possible to overlap the variable with both a condition and action, however there is one conflict with the structure which requires it be set each time for whether it is a condition or action, however this would always otherwise be set anyway depending on what operation (add/subtract/set) or condition (atLeast/atMost/exactly) anyway.
 
+Direct variable assignment/addition/subtraction costs **1T4A**. 2 actions to modify the variable's target address and modifier (set/add/subtract), 1 action to set the NEXT pointer for the variable trigger, and 1 trigger with 1 action to actually run SetDeaths containing the variable's contents.
+
+### Stack and dynamic variables
+Stack and dynamic variables need some additional self-setup, perhaps just using "current player" to set the stack position so that we don't need to update all the triggers to point to the proper locations. Needs more thought.
+
+### Subtracting Deaths
+Deaths subtraction is unsigned. If the result of unsigned subtraction were to be below 0, then it is set to 0. To do signed subtraction below 0 you would need to add the negative instead. In order to do signed subtraction of A and B it would look like `A + ~B + 1`.
 
 ### Bitwise not
-We can subtract the variable from -1 (0xFFFFFFFF) to get a bitwise not.
+We can subtract the variable from 0xFFFFFFFF to get a bitwise not.
+
+- `B = ~A` -> 1T5A - 1 action for setting B to 0xFFFFFFFF, 1T4A for variable op
+- `A = ~A -> B = ~A; A = B` -> 2T9A (1T5A + 1T4A) - Same as above but also needs to copy B back to A. (see variable assignment)
+
+### Negation
+Since it is not possible to subtract the variable from 0 (result would be 0 because of a BW check), we need to do `~V + 1`.
+
+- `B = -A -> B = ~A + 1` -> 1T6A - Same as bitwise not with extra addition.
+- `A = -A -> B = ~A + 1; A = B` -> 2T10A (1T6A + 1T4A) - Same as above but copy B back to A.
 
 ### Bitwise and
 Using the super secret value mask, we can easily cut bits off using an inverted mask and setting the value to 0, or setting another variable using a mask on the current one. In the case of `A & B` we can set A to 0 using the mask of ~B.
@@ -89,6 +106,10 @@ B = A & Constant -> B = A with mask of Constant
 A &= Constant -> A = 0 with mask of ~Constant
 ```
 
+- `A &= Constant` -> 1A - Sets the value to 0 with mask of ~Constant.
+- `B = A & Constant` -> 1T5A - Copy A to B and do the above. It would be more costly to set up the variable to use a mask (2 additional actions for setup, and 2 more for teardown).
+- `A &= B` -> 1T6A - Copy ~B to mask of SetDeaths in next trigger, set A to 0 using mask.
+
 ### Bitwise or
 Using the mask, set the target using itself as the mask.
 
@@ -97,6 +118,10 @@ i.e.
 A |= B -> A = B with mask of B
 A |= Constant -> A = Constant with mask of Constant
 ```
+
+- `A |= Constant` -> 1A - Sets value to 0xFFFFFFFF with mask of Constant.
+- `B = A | Constant` -> 1T5A - Copy A to B, apply above.
+- `A |= B` -> 1T5A - Copy B to mask of SetDeaths in next trigger, set A to 0xFFFFFFFF using mask.
 
 ### Bitwise xor
 This depends entirely on how the mask works. If it masks each value before adding them and also masks the result, then it will work as follows:
@@ -113,6 +138,7 @@ X + Y = 11010010 = A ^ B
 Some XOR properties:
 - `A ^ B = (A | B) & ~(A & B)`
 - `A ^ B = (A & ~B) | (~A & B)`
+
 
 ### Bitwise shift left
 Adding a variable with itself constitutes a bitwise shift left and shifting by one can be done in one `SetDeaths` action (the action the variable resides in).
@@ -132,6 +158,8 @@ V:
 T1 -> V -> Tn -> V -> Tn -> V
 ```
 
+This is at least better than bitwise shift right, at (2n)T(2n+2)A. However if n > 16 it may be better to use the same algorithm as bitwise shift right.
+
 This seems extensive, I'm hoping to find a cleaner way to do this.
 
 ### Bitwise shift right
@@ -139,6 +167,7 @@ It's possible to divide by 2 by centering a small location over a large location
 
 Maybe [reading stuff](https://en.wikipedia.org/wiki/Division_algorithm) might help.
 
+The straightforward way is to just use 31 triggers with bitmask conditions, similar to loading immediates from memory. This can be done in-place by operating lowest to highest bit. This costs 31T31C32A.
 
 ### Multiplication
 This would be a combination of bitwise shift left, with addition. Needs more thought.
