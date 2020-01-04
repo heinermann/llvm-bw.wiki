@@ -139,6 +139,7 @@ It's possible to divide by 2 by centering a small location over a large location
 
 Maybe [reading stuff](https://en.wikipedia.org/wiki/Division_algorithm) might help.
 
+
 ### Multiplication
 This would be a combination of bitwise shift left, with addition. Needs more thought.
 
