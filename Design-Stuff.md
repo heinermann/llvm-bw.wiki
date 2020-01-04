@@ -70,6 +70,50 @@ Variables only used in LHS of expressions or in comparisons can exist anywhere. 
 
 It is possible to overlap the variable with both a condition and action, however there is one conflict with the structure which requires it be set each time for whether it is a condition or action, however this would always otherwise be set anyway depending on what operation (add/subtract/set) or condition (atLeast/atMost/exactly) anyway.
 
+
+### Bitwise not
+We can subtract the variable from -1 (0xFFFFFFFF) to get a bitwise not.
+
+### Bitwise and
+Using the super secret value mask, we can easily cut bits off using an inverted mask and setting the value to 0, or setting another variable using a mask on the current one. In the case of `A & B` we can set A to 0 using the mask of ~B.
+
+Example:
+```
+A  = 10100110
+B  = 01110100
+~B = 10001011
+
+Set A to 0 using mask of ~B = 00100100 = A & B
+
+B = A & Constant -> B = A with mask of Constant
+A &= Constant -> A = 0 with mask of ~Constant
+```
+
+### Bitwise or
+Using the mask, set the target using itself as the mask.
+
+i.e.
+```
+A |= B -> A = B with mask of B
+A |= Constant -> A = Constant with mask of Constant
+```
+
+### Bitwise xor
+This depends entirely on how the mask works. If it masks each value before adding them and also masks the result, then it will work as follows:
+
+```
+A  = 10100110
+B  = 01110100
+
+X = A + B using mask 01010101 = 00000100 + 01010100 using mask 01010101 = 01010000
+Y = A + B using mask 10101010 = 10100010 + 00100000 using mask 10101010 = 10000010
+X + Y = 11010010 = A ^ B
+```
+
+Some XOR properties:
+- `A ^ B = (A | B) & ~(A & B)`
+- `A ^ B = (A & ~B) | (~A & B)`
+
 ### Bitwise shift left
 Adding a variable with itself constitutes a bitwise shift left and shifting by one can be done in one `SetDeaths` action (the action the variable resides in).
 
@@ -88,6 +132,13 @@ V:
 T1 -> V -> Tn -> V -> Tn -> V
 ```
 
+This seems extensive, I'm hoping to find a cleaner way to do this.
+
+### Bitwise shift right
+
+
+### Multiplication
+This would be a combination of bitwise shift left, with addition. Needs more thought.
 
 
 ### Other ideas
@@ -121,4 +172,4 @@ Realistically it will be better (at least initially) to separate blocks as they 
 
 ## References
 - [\[EUD\] Virtual Triggers](http://www.staredit.net/topic/17546/)
-
+- [Hacker's Delight](https://doc.lagout.org/security/Hackers%20Delight.pdf)
