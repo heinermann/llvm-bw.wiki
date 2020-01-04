@@ -65,6 +65,31 @@ Run-once items such as initialization of globals, initialization of static varia
 ### Preserve Trigger
 Preserve trigger is a flag, which gives us 64 actions proper to work with.
 
+### Variables
+Variables only used in LHS of expressions or in comparisons can exist anywhere. For performance reasons we'll want to store variables used in RHS of expressions in the numeric value of a `SetDeaths` action. This way we can add, subtract, or apply this value to anywhere. It may live in its own trigger and the actual trigger action is modified to fit the needs of the caller.
+
+It is possible to overlap the variable with both a condition and action, however there is one conflict with the structure which requires it be set each time for whether it is a condition or action, however this would always otherwise be set anyway depending on what operation (add/subtract/set) or condition (atLeast/atMost/exactly) anyway.
+
+### Bitwise shift left
+Adding a variable with itself constitutes a bitwise shift left and shifting by one can be done in one `SetDeaths` action (the action the variable resides in).
+
+One way to do it would be to prime the action and have it called N times, i.e.
+
+```
+T1:
+  1. Set the player value on the variable to point to itself. (or set current player, which may be easier in the long run)
+  2. Set deaths modifier to Add on variable.
+  3. Set Next block on variable trigger.
+Tn:
+  1. Set next block on variable trigger
+V:
+  1. SetDeaths: Add variable to itself
+
+T1 -> V -> Tn -> V -> Tn -> V
+```
+
+
+
 ### Other ideas
 Not sure where these could be useful (they certainly sound useful), so I'll catalog them here:
 
