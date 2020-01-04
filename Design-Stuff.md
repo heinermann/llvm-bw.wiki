@@ -22,7 +22,7 @@ Since moving from IR to Triggers is complicated, I haven't thought of all possib
 We need a way to guarantee execution once per cycle. May just opt to make the user select a computer player for now. An alternative is to run for all players and use a condition but that nukes any potential compatibility with triggers managed outside of this tool.
 
 ### Optimization
-This will always be a problem because the programs will always be slooowwwww. With triggers it is effectively worse than an interpreter.
+This will always be a problem because the programs will always be slooowwwww. With triggers it is effectively worse than an interpreter. The goal here is optimize the operations and flow to use the least amount of processing power.
 
 ## Operations
 I don't know how large the space of LLVM IR is but I plan on implementing things as I encounter them.
