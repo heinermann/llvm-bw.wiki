@@ -35,14 +35,17 @@ Can advance in the following way:
 3. [ ] Variables.
 4. [ ] Implement subset of current trigger actions as intrinsic functions.
 5. [ ] Structs
-6. [ ] Loops
-7. [ ] Functions
-8. [ ] Strings
-9. [ ] stdio/iostream
-10. [ ] ctime/chrono
-10. [ ] In-memory filesystem
-11. [ ] Exceptions
-12. [ ] Fake threads
-13. [ ] Localization
+6. [ ] Branching
+7. [ ] Loops
+8. [ ] Functions
+9. [ ] Strings
+10. [ ] stdio/iostream
+11. [ ] ctime/chrono
+12. [ ] In-memory filesystem
+13. [ ] Exceptions
+14. [ ] Fake threads
+15. [ ] Localization
 
+## References
+- [\[EUD\] Virtual Triggers](http://www.staredit.net/topic/17546/)
 
