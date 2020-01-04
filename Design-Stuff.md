@@ -137,6 +137,7 @@ This seems extensive, I'm hoping to find a cleaner way to do this.
 ### Bitwise shift right
 It's possible to divide by 2 by centering a small location over a large location, however I would want to avoid the use of locations if at all possible, it might be off because of map boundaries as well.
 
+Maybe [reading stuff](https://en.wikipedia.org/wiki/Division_algorithm) might help.
 
 ### Multiplication
 This would be a combination of bitwise shift left, with addition. Needs more thought.
