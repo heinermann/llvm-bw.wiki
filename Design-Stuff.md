@@ -245,6 +245,9 @@ There will be cases where we need to assign stuff to memory that isn't aligned t
 
 Misaligned constants however will be free.
 
+### Loading from memory
+Loading from memory would be a 32T32C32A set of triggers with the bit masking to copy it to a variable. This makes it easier to manipulate and costs 1T4A to write it back. That's not to say that loading it is efficient in every case, for example bitwise and and or with assignment can be done in place.
+
 ### Multiplication
 This would be a combination of bitwise shift left, with addition. Needs more thought.
 
