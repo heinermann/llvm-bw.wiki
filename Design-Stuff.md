@@ -164,6 +164,39 @@ Some XOR properties:
 - `A ^ B = (A | B) & ~(A & B)`
 - `A ^ B = (A & ~B) | (~A & B)`
 
+Without using a variable mask it could probably work like this:
+```
+// 
+M = A & 10101010 // 1T5A
+N = B & 10101010 // 1T5A
+M += N // 1T4A
+M = 0 with mask of 01010101 // 1A
+
+O = A & 01010101 // 1T5A
+P = B & 01010101 // 1T5A
+O += P // 1T4A
+O = 0 with mask of 10101010 // 1A
+
+M += O // 1T4A
+```
+This costs a heavy 7T34A.
+
+If we allowed setting the mask on variables it would look more like
+```
+X = A & 10101010 // 1T5A
+// init mask // 2A
+X += (B & 10101010) &= 10101010 // 1T4A
+// teardown mask // 2A
+
+Y = A & 01010101 // 1T5A
+// init mask // 2A
+Y += (B & 01010101) &= 01010101 // 1T4A
+// teardown mask // 2A
+
+X += Y // 1T4A
+```
+Costing 5T30A. So it appears that being able to set the mask will come in handy.
+
 
 ### Bitwise shift left
 Adding a variable with itself constitutes a bitwise shift left and shifting by one can be done in one `SetDeaths` action (the action the variable resides in).
