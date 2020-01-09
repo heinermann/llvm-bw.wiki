@@ -225,7 +225,7 @@ It's possible to divide by 2 by centering a small location over a large location
 
 Maybe [reading stuff](https://en.wikipedia.org/wiki/Division_algorithm) might help.
 
-The straightforward way is to just use 31 triggers with bitmask conditions, similar to loading immediates from memory. This can be done in-place by operating lowest to highest bit. This costs 31T31C32A. The extra action is to set the high bit to 0 for unsigned numbers.
+The straightforward way is to just use 31 triggers with bitmask conditions, similar to loading immediates from memory. This can be done in-place by operating lowest to highest bit. This costs 31T31C32A. The extra action is to set the high bit to 0 for unsigned numbers. The number of triggers decreases respectively by the number of bits being shifted.
 
 ### Rotate left/right
 32T32C32A, same as bit shifting but with a looping bit.
@@ -285,6 +285,23 @@ Realistically it will be better (at least initially) to separate blocks as they 
 IIRC AIScript is writable. We can additionally utilize all of the AIScript opcodes as needed, writing to AIScript dynamically and use RunAIScript. The downside is it isn't synchronized with trigger runtime. I'm not sure exactly what is useful in here yet.
 
 - [AIScript opcodes](https://docs.google.com/document/d/1KXbIDuIBnacWwpJJxSQePmIhc1GKuEgRZxtf8cLi_Qo)
+
+### Random number
+The RNG in Starcraft can be altered by randomizing a switch with an action with the following formula:
+```
+rng = 0x15A4E35 * rng + 1
+```
+
+I'm not sure how it can be utilized yet.
+
+### Switches
+Switches have the ability to set/reset/toggle/randomize any bits. This can be useful and I'd like to fit it in somehow. It may require reserving 32 switches.
+
+### GetTickCount()
+`0x0051CE8C lastInputTickCount` gives `-GetTickCount()` updated every so often.
+
+### Locations
+It's possible to do `(A + B) / 2` in a single action by utilizing locations. The only restriction is that the values will lock to the map bounds, and the fact that it utilizes a location which may actually make it more expensive than the 31-trigger bitwise shift right.
 
 ## References
 - [\[EUD\] Virtual Triggers](http://www.staredit.net/topic/17546/)
