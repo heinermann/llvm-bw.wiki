@@ -239,6 +239,9 @@ Constant/Variable >/</!= Variable - Branching is inverted with AtMost, AtLeast, 
 
 Using subtraction for >= is at least as expensive due to having to set up the original variable to subtract from(1A), subtract from it by jumping to a variable operation (1T4A), and compare it with a condition anyway(1C).
 
+### Assigning misaligned memory
+There will be cases where we need to assign stuff to memory that isn't aligned to a 32-bit boundary. In that case we may have to do bit shifting then masked assignment which will be very expensive.
+
 ### Multiplication
 This would be a combination of bitwise shift left, with addition. Needs more thought.
 
