@@ -242,6 +242,8 @@ Using subtraction for >= is at least as expensive due to having to set up the or
 ### Assigning misaligned memory
 There will be cases where we need to assign stuff to memory that isn't aligned to a 32-bit boundary. In that case we may have to do bit shifting then masked assignment which will be very expensive.
 
+Misaligned constants however will be free.
+
 ### Multiplication
 This would be a combination of bitwise shift left, with addition. Needs more thought.
 
