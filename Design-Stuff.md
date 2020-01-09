@@ -195,7 +195,7 @@ Maybe [reading stuff](https://en.wikipedia.org/wiki/Division_algorithm) might he
 The straightforward way is to just use 31 triggers with bitmask conditions, similar to loading immediates from memory. This can be done in-place by operating lowest to highest bit. This costs 31T31C32A.
 
 ### Comparisons
-Comparisons with variables that require a branch need to call an additional trigger anyway, so it's best to utilize the trigger we already set up. This will require 1T1C5A - the trigger housing the condition, the conditional statement, and 4 actions. 1 action to set the variable's comparison target address (either constant or another variable), 1 action to set the condition and comparison type (due to overlap with SetDeaths action we need to set this every time in both comparison and setting anyway), 2 actions to set the branch targets, and 1 action to self-modify the target to the true branch when the condition is met.
+Comparisons with variables that require a branch need to call an additional trigger anyway, so it's best to utilize the trigger we already set up. This will require **1T1C5A** - the trigger housing the condition, the conditional statement, and 4 actions. 1 action to set the variable's comparison target address (either constant or another variable), 1 action to set the condition and comparison type (due to overlap with SetDeaths action we need to set this every time in both comparison and setting anyway), 2 actions to set the branch targets, and 1 action to self-modify the target to the true branch when the condition is met.
 
 ```
 Constant/Variable >=/<=/== Variable - Condition is AtLeast, AtMost, Exactly
