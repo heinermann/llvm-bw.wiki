@@ -73,8 +73,29 @@ It is possible to overlap the variable with both a condition and action, however
 
 Direct variable assignment/addition/subtraction costs **1T4A**. 2 actions to modify the variable's target address and modifier (set/add/subtract), 1 action to set the NEXT pointer for the variable trigger, and 1 trigger with 1 action to actually run SetDeaths containing the variable's contents.
 
+If only one operation is ever used and no comparisons, then it will be **1T3A**, as the modifier/type does not need to change.
+
 ### Stack and dynamic variables
-Stack and dynamic variables need some additional self-setup, perhaps just using "current player" to set the stack position so that we don't need to update all the triggers to point to the proper locations. Needs more thought.
+The "current player" argument is the stack pointer, but it's also the only thing that can be used to dereference things, so it has a lot of potential for optimization and also error. For the sake of preserving my sanity let's keep the stack pointer as a global variable, so that we can call a trigger to set the stack pointer. Instead of having to set up the operation, we can simply always have this global stack pointer setting trigger use "set" on the "current player". This reduces action count by 2, so it then only requires setting the return trigger as an action, leading to a cost of **1T2A** to actualize, and **1A** to update the stack pointer. This mechanism allows us to have both stack and dynamic memory pointers which can overwrite the current player. We can limit the stack size (as in normal applications) to 1MB (but configurable). I'm not sure how we would detect an overflow in this case.
+
+The stack will point to a massive block of memory in the STR section. Of course there will be a limit (configurable at compile time). Hoping compression will prevent the map's MPQ archive from becoming bloated.
+
+### Memory model
+Memory model will be as follows:
+
+```
+'TRIG' + size
++- App relocation/setup
++- Other user-added map triggers
+
+'STR ' + size
++- Untouched string section
++- Program launch cleanup and startup (global init, etc)
++- Program's triggers
++- Global variable triggers
++- Stack space (fixed size)
++- Dynamic space
+```
 
 ### Subtracting Deaths
 Deaths subtraction is unsigned. If the result of unsigned subtraction were to be below 0, then it is set to 0. To do signed subtraction below 0 you would need to add the negative instead. In order to do signed subtraction of A and B it would look like `A + ~B + 1`.
