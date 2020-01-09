@@ -21,7 +21,7 @@ May change this strategy as I learn more.
 ## Problems to Solve
 
 ### Owning player
-We need a way to guarantee execution once per cycle. May just opt to make the user select a computer player for now. An alternative is to run for all players and use a condition but that nukes any potential compatibility with triggers managed outside of this tool.
+Triggers will be first executed for All Players. Setup will ensure that it is run-once by comparing against the current frame. This will ensure full compatibility and not require any computer player.
 
 ### Optimization
 This will always be a problem because the programs will always be slooowwwww. With triggers it is effectively worse than an interpreter. The goal here is optimize the operations and flow to use the least amount of processing power.
