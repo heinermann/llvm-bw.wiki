@@ -21,7 +21,9 @@ May change this strategy as I learn more.
 ## Problems to Solve
 
 ### Owning player
-Triggers will be first executed for All Players. Setup will ensure that it is run-once by comparing against the current frame. This will ensure full compatibility and not require any computer player.
+Triggers will be first executed for All Players. Setup will ensure that it is run-once described below. This will ensure full compatibility and not require any computer player.
+
+Run-once checking can be achieved by comparing `0x006509A0 triggerTimer` to 30. When all trigger execution begins, this number is automatically set to 30. Assuming we get called first in the list, we can reset it to 1 and prevent further execution of our program (jump directly to user triggers). There is no other way that this value can be set to 30 unless the user explicitly tampers with it, which guarantees that we run once.
 
 ### Optimization
 This will always be a problem because the programs will always be slooowwwww. With triggers it is effectively worse than an interpreter. The goal here is optimize the operations and flow to use the least amount of processing power.
