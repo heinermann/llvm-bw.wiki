@@ -81,7 +81,7 @@ If only one operation is ever used and no comparisons, then it will be **1T3A**,
 ### Stack and dynamic variables
 The "current player" argument is the stack pointer, but it's also the only thing that can be used to dereference things, so it has a lot of potential for optimization and also error. For the sake of preserving my sanity let's keep the stack pointer as a global variable, so that we can call a trigger to set the stack pointer. Instead of having to set up the operation, we can simply always have this global stack pointer setting trigger use "set" on the "current player". This reduces action count by 2, so it then only requires setting the return trigger as an action, leading to a cost of **1T2A** to actualize, and **1A** to update the stack pointer. This mechanism allows us to have both stack and dynamic memory pointers which can overwrite the current player. We can limit the stack size (as in normal applications) to 1MB (but configurable). I'm not sure how we would detect an overflow in this case.
 
-The stack will point to a massive block of memory in the STR section. Of course there will be a limit (configurable at compile time). Hoping compression will prevent the map's MPQ archive from becoming bloated.
+The stack will point to a massive block of memory in the STR section. Of course there will be a limit (configurable at compile time). Hoping compression will prevent the map's MPQ archive from becoming bloated. We can also instantiate these at runtime to achieve maximum compression.
 
 ### Memory model
 Memory model will be as follows:
