@@ -36,17 +36,18 @@ Can advance in the following way:
 2. [ ] Implement stack and memory management.
 3. [ ] Variables.
 4. [ ] Implement subset of current trigger actions as intrinsic functions.
-5. [ ] Structs
+5. [ ] Structs/unions
 6. [ ] Branching
 7. [ ] Loops
 8. [ ] Functions
-9. [ ] Strings
-10. [ ] stdio/iostream
-11. [ ] ctime/chrono
-12. [ ] In-memory filesystem
-13. [ ] Exceptions
-14. [ ] Fake threads
-15. [ ] Localization
+9. [ ] Floating point values
+10. [ ] Strings
+11. [ ] stdio/iostream
+12. [ ] ctime/chrono
+13. [ ] In-memory filesystem
+14. [ ] Exceptions
+15. [ ] Fake threads
+16. [ ] Localization
 
 ## Runtime Flow
 Complexity will be in the form of `#T#C#A` where `#A` is the number of actions, `#C` is the number of conditions, and `#T` is the number of triggers. Some actions are appended to any other trigger, and some actions are part of the additional trigger. This helps identify which operations will be more performant than others.
