@@ -297,7 +297,7 @@ IIRC AIScript is writable. We can additionally utilize all of the AIScript opcod
 
 - [AIScript opcodes](https://docs.google.com/document/d/1KXbIDuIBnacWwpJJxSQePmIhc1GKuEgRZxtf8cLi_Qo)
 
-### Random number
+#### Random number
 The RNG in Starcraft can be altered by randomizing a switch with an action with the following formula:
 ```
 rng = 0x15A4E35 * rng + 1
@@ -331,6 +331,9 @@ elapsedTime is a low resolution clock which ticks up every 15 frames, but trivia
 `std::clock` can simply be implemented as `GetTickCount() - programStartTickCount`.
 
 The limitation is that the clock does not update while triggers are being executed.
+
+### Streams
+fstreams can be done as an in-memory filesystem. ostream can be DisplayTextMessage. istream can be reading player sent messages (may have an issue discerning what was printed vs what is being read in for some cases).
 
 ### Failed Ideas
 #### Switches
