@@ -253,6 +253,12 @@ Misaligned constants however will be free.
 ### Loading from memory
 Loading from memory would be a 32T32C32A set of triggers with the bit masking to copy it to a variable. This makes it easier to manipulate and costs 1T4A to write it back. That's not to say that loading it is efficient in every case, for example bitwise and and or with assignment can be done in place.
 
+#### Load from memory + bitwise not/shr/shl
+These operations can be combined, instead of writing 1 at the same position, for not we would write 0 if the source is 1. For shr/shl we would write at the shifted position.
+
+#### Load from memory + negation
+Perform load from memory w/ bitwise not, add 1. 32T32C33A
+
 ### Multiplication
 This would be a combination of bitwise shift left, with addition. Needs more thought.
 
@@ -313,10 +319,18 @@ Actions:
   SetSwitch(256, Reset)
 ```
 
-This saves us from having to implement rand() ourselves.
+This saves us from having to implement rand() ourselves. The RNG can be incremented via AIScript but AI Scripts are not run synchronously. Costs **2T2C2A**.
 
-#### GetTickCount()
-`0x0051CE8C lastInputTickCount` gives `-GetTickCount()` updated every so often.
+#### GetTickCount() and time stuff
+`0x0051CE8C lastInputTickCount` gives `-GetTickCount()` updates every 10ms. Implementing OS level GetTickCount would be to read this and negate it w/ 32T32C33A. This is the most accurate clock we have access to for `std::chrono::steady_clock` and `std::chrono::high_resolution_clock`.
+
+elapsedTime is a low resolution clock which ticks up every 15 frames, but trivial to query compared to other timers since it is a built-in condition, may not want to use it normally however. countdownTimer ticks down at the same rate but maps may utilize this so it should be left untouched.
+
+`0x006D0F38 replay_gameInit_randomSeed` from the replay header contains the initial random seed, which is actually the result of `std::time(0)` - the number of seconds since 1970-01-01. From here we can take the tick count from frame 1 and roughly compute (with GetTickCount()) a `std::chrono::system_clock` and provide `std::time`.
+
+`std::clock` can simply be implemented as `GetTickCount() - programStartTickCount`.
+
+The limitation is that the clock does not update while triggers are being executed.
 
 ### Failed Ideas
 #### Switches
