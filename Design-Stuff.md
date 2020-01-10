@@ -332,7 +332,7 @@ elapsedTime is a low resolution clock which ticks up every 15 frames, but trivia
 
 The limitation is that the clock does not update while triggers are being executed.
 
-### Streams
+#### Streams
 fstreams can be done as an in-memory filesystem. ostream can be DisplayTextMessage. istream can be reading player sent messages (may have an issue discerning what was printed vs what is being read in for some cases).
 
 ### Failed Ideas
