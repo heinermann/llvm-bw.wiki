@@ -101,6 +101,8 @@ In order to have a consistent memory model where any variable X is at `Base + si
 
 Each variable memory is composed of an overlapped SetDeaths action with a Deaths condition sharing the same number/value in memory, the condition has an action to self-alter the next pointer for that specific trigger.
 
+**Note: There may be issues attempting to utilize contiguous memory so I may have to have non-variable space to make addressing work correctly with the 32-trigger reads.**
+
 ### Subtracting Deaths
 Deaths subtraction is unsigned. If the result of unsigned subtraction were to be below 0, then it is set to 0. To do signed subtraction below 0 you would need to add the negative instead. In order to do signed subtraction of A and B it would look like `A + ~B + 1`.
 
@@ -281,7 +283,7 @@ while(1) {
 
 Realistically it will be better (at least initially) to separate blocks as they are laid out in the IR and between function calls. Ignore conditions once is still useful for the simple `do {  } while( )`.
 
-### Abusing AISCript opcodes
+#### Abusing AISCript opcodes
 IIRC AIScript is writable. We can additionally utilize all of the AIScript opcodes as needed, writing to AIScript dynamically and use RunAIScript. The downside is it isn't synchronized with trigger runtime. I'm not sure exactly what is useful in here yet.
 
 - [AIScript opcodes](https://docs.google.com/document/d/1KXbIDuIBnacWwpJJxSQePmIhc1GKuEgRZxtf8cLi_Qo)
@@ -292,16 +294,37 @@ The RNG in Starcraft can be altered by randomizing a switch with an action with 
 rng = 0x15A4E35 * rng + 1
 ```
 
-I'm not sure how it can be utilized yet.
+Random numbers can be generated easily by randomizing one switch and reading this number. In order to preserve the switch usage, we can have two triggers, as follows:
 
-### Switches
-Switches have the ability to set/reset/toggle/randomize any bits. This can be useful and I'd like to fit it in somehow. It may require reserving 32 switches.
+```
+Conditions:
+  Switch(256, IsSet)
+Actions:
+  SetSwitch(256, Randomize)
+  SetSwitch(256, Set)
 
-### GetTickCount()
+Conditions:
+  Switch(256, IsUnset)
+Actions:
+  SetSwitch(256, Randomize)
+  SetSwitch(256, Reset)
+```
+
+This saves us from having to implement rand() ourselves.
+
+#### GetTickCount()
 `0x0051CE8C lastInputTickCount` gives `-GetTickCount()` updated every so often.
 
-### Locations
-It's possible to do `(A + B) / 2` in a single action by utilizing locations. The only restriction is that the values will lock to the map bounds, and the fact that it utilizes a location which may actually make it more expensive than the 31-trigger bitwise shift right.
+### Failed Ideas
+#### Switches
+Switches have the ability to set/reset/toggle/randomize any bits. This can be useful and I'd like to fit it in somehow. It may require reserving 32 switches.
+
+Since we have the mask now, we can compare and set bits individually, making switches useless (except for invoking RNG increments).
+
+#### Locations
+It's possible to do `(A + B) / 2` in a single action by utilizing locations. The only restriction is that the values will lock to the map bounds, and the fact that it utilizes a location which may actually make it more expensive than the 31-trigger bitwise shift right. This may be circumvented by using inverted locations however.
+
+Unfortunately copying variables to and reading the result will cost more than the addition and division algorithms from earlier.
 
 ## References
 - [\[EUD\] Virtual Triggers](http://www.staredit.net/topic/17546/)
