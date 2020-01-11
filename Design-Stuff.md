@@ -69,7 +69,7 @@ Run-once items such as initialization of globals, initialization of static varia
 ### Preserve Trigger
 Preserve trigger is a flag, which gives us 64 actions proper to work with.
 
-### Fast Variables
+### Fast Variables (and Registers)
 Variables only used in LHS of expressions or in comparisons can exist anywhere. For performance reasons we'll want to store variables used in RHS of expressions in the numeric value of a `SetDeaths` action. This way we can add, subtract, or apply this value to anywhere. It may live in its own trigger and the actual trigger action is modified to fit the needs of the caller.
 
 It is possible to overlap the variable with both a condition and action, however there is one conflict with the structure which requires it be set each time for whether it is a condition or action, however this would always otherwise be set anyway depending on what operation (add/subtract/set) or condition (atLeast/atMost/exactly) anyway.
