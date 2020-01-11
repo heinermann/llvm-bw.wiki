@@ -57,6 +57,25 @@ Complexity will be in the form of `#T#C#A` where `#A` is the number of actions, 
 ### Main program
 Call `main()` once, when main returns the program ends, just like an actual program. In order to stay in the program, it needs to keep itself in an infinite loop and use `yield()`.
 
+`main()` will be called with a prologue and epilogue, initial triggers part of the normal TRIG section will kick off the execution. *All of these will have the condition `Memory at 0x006509A0 with mask 0xFFFF is equal to 30`.* On frame 1 we can kick off the cycle as follows:
+
+#### First trigger cycle
+##### Part 1 - Create a path to begin executing our embedded triggers
+1. Copy currentPlayer(0x006509B0) somewhere to scratch space (since this value can only be 0-7, we only need 3 triggers).
+2. For each of 8 players, set 0x0051A288 + 12 * player (trigger pointer head) to `0x005993D4 mapSTRsectionPointer` + offset for our embedded triggers. 32 triggers to copy, then 1 trigger to add the final offset. Each of them will have 8 actions to hit all 8 targets.
+
+##### Part 2 - Apply relocations
+1. Have currentPlayer point to `0x005993D4 mapSTRsectionPointer` (32 triggers copy).
+2. For each relocation,
+  1. Add the relocation's offset (difference from last relocation) to currentPlayer so that it's pointing to it.
+  2. If the relocation is pre/next, use 32 triggers to add `0x005993D4 mapSTRsectionPointer` to the relocation to make it proper.
+  3. If the relocation is Deaths/SetDeaths then use 30 triggers to add `0x005993D4 mapSTRsectionPointer`/4.
+
+#### Part 3
+
+#### Second trigger cycle
+
+
 ### Yield
 In order to return control flow back to BW and store the running position, we can have an intrinsic `yield()` function. This function hardcodes this trigger/block to be the end of the trigger list, but also writes the next block to the entry trigger (first trigger executed) so that control is resumed in the post-yield block.
 
