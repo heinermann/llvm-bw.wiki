@@ -1,7 +1,7 @@
 ## Milestone 1
 - [store](https://llvm.org/docs/LangRef.html#store-instruction) - Stores value at address.
 - [inttoptr](https://llvm.org/docs/LangRef.html#inttoptr-to-instruction) - Convert constant memory addresses (primary use of EUDs) to pointers.
-- [call](https://llvm.org/docs/LangRef.html#call-instruction) - Call a function (intrinsic actions for now).
+- [call](https://llvm.org/docs/LangRef.html#call-instruction) - Call a function (intrinsic trigger actions for now).
 - [ret](https://llvm.org/docs/LangRef.html#ret-instruction) - Return from function.
 
 ## Milestone N
