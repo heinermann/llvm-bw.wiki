@@ -237,7 +237,7 @@ The straightforward way is to just use 31 triggers with bitmask conditions, simi
 ### Rotate left/right
 32T32C32A, same as bit shifting but with a looping bit.
 
-### Comparisons
+### Comparisons and Branching
 Comparisons with variables that require a branch need to call an additional trigger anyway, so it's best to utilize the trigger we already set up. This will require **1T1C5A** - the trigger housing the condition, the conditional statement, and 4 actions. 1 action to set the variable's comparison target address (either constant or another variable), 1 action to set the condition and comparison type (due to overlap with SetDeaths action we need to set this every time in both comparison and setting anyway), 2 actions to set the branch targets, and 1 action to self-modify the target to the true branch when the condition is met.
 
 ```
