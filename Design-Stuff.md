@@ -69,7 +69,7 @@ Run-once items such as initialization of globals, initialization of static varia
 ### Preserve Trigger
 Preserve trigger is a flag, which gives us 64 actions proper to work with.
 
-### Variables
+### Fast Variables
 Variables only used in LHS of expressions or in comparisons can exist anywhere. For performance reasons we'll want to store variables used in RHS of expressions in the numeric value of a `SetDeaths` action. This way we can add, subtract, or apply this value to anywhere. It may live in its own trigger and the actual trigger action is modified to fit the needs of the caller.
 
 It is possible to overlap the variable with both a condition and action, however there is one conflict with the structure which requires it be set each time for whether it is a condition or action, however this would always otherwise be set anyway depending on what operation (add/subtract/set) or condition (atLeast/atMost/exactly) anyway.
@@ -77,6 +77,8 @@ It is possible to overlap the variable with both a condition and action, however
 Direct variable assignment/addition/subtraction costs **1T4A**. 2 actions to modify the variable's target address and modifier (set/add/subtract), 1 action to set the NEXT pointer for the variable trigger, and 1 trigger with 1 action to actually run SetDeaths containing the variable's contents.
 
 If only one operation is ever used and no comparisons, then it will be **1T3A**, as the modifier/type does not need to change.
+
+The cost of setting one of these up from scratch is about 24A to fill in all necessary fields. If not using a fixed address, 48A (using CP and adding to CP). If only using the variable for arithmetic/assignment (no comparisons) then this can be reduced to 12A (24A for dynamic). If only used for comparisons it will be 16A (32A for dynamic).
 
 ### Stack and dynamic variables
 The "current player" argument is the stack pointer, but it's also the only thing that can be used to dereference things, so it has a lot of potential for optimization and also error. For the sake of preserving my sanity let's keep the stack pointer as a global variable, so that we can call a trigger to set the stack pointer. Instead of having to set up the operation, we can simply always have this global stack pointer setting trigger use "set" on the "current player". This reduces action count by 2, so it then only requires setting the return trigger as an action, leading to a cost of **1T2A** to actualize, and **1A** to update the stack pointer. This mechanism allows us to have both stack and dynamic memory pointers which can overwrite the current player. We can limit the stack size (as in normal applications) to 1MB (but configurable). I'm not sure how we would detect an overflow in this case.
@@ -100,7 +102,7 @@ Memory model will be as follows:
 +- Dynamic space
 ```
 
-In order to have a consistent memory model where any variable X is at `Base + size * index`, overlapped trigger condition + action can be overlapped every 140 bytes per [this code](https://gist.github.com/heinermann/743a6822925812f26099dbf16f7ad0cd).
+In order to have a consistent memory model where any variable X is at `Base + size * index`, overlapped trigger condition + action can be overlapped every 244 bytes per [this code](https://gist.github.com/heinermann/743a6822925812f26099dbf16f7ad0cd). However the smallest number divisible by 12*4 is 528. This is important because it allows us to add/sub/set different variables *without* changing current player. For example we can set the current player to the first variable, and to refer to the second - instead of using deaths of unitType 0, we can use deaths of unitType 11. Since the unit type field can go up to 65535, we can have 1365 variables using this mechanism (and otherwise alter current player if more is needed). This might work best for registers rather than stack variables.
 
 Each variable memory is composed of an overlapped SetDeaths action with a Deaths condition sharing the same number/value in memory, the condition has an action to self-alter the next pointer for that specific trigger.
 
