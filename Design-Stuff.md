@@ -328,7 +328,7 @@ elapsedTime is a low resolution clock which ticks up every 15 frames, but trivia
 
 `0x006D0F38 replay_gameInit_randomSeed` from the replay header contains the initial random seed, which is actually the result of `std::time(0)` - the number of seconds since 1970-01-01. From here we can take the tick count from frame 1 and roughly compute (with GetTickCount()) a `std::chrono::system_clock` and provide `std::time`.
 
-`std::clock` can simply be implemented as `GetTickCount() - programStartTickCount`.
+`std::clock` can simply be implemented as ~~`GetTickCount() - programStartTickCount`~~ `frameCount * 42`.
 
 The limitation is that the clock does not update while triggers are being executed. 
 
