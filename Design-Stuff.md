@@ -322,7 +322,7 @@ Actions:
 This saves us from having to implement rand() ourselves. The RNG can be incremented via AIScript but AI Scripts are not run synchronously. Costs **2T2C2A**.
 
 #### GetTickCount() and time stuff
-`0x0051CE8C lastInputTickCount` gives `-GetTickCount()` updates every 10ms. Implementing OS level GetTickCount would be to read this and negate it w/ 32T32C33A. This is the most accurate clock we have access to for `std::chrono::steady_clock` and `std::chrono::high_resolution_clock`.
+~~`0x0051CE8C lastInputTickCount` gives `-GetTickCount()` updates every 10ms. Implementing OS level GetTickCount would be to read this and negate it w/ 32T32C33A. This is the most accurate clock we have access to for `std::chrono::steady_clock` and `std::chrono::high_resolution_clock`.~~ Unfortunately this is not usable since GetTickCount() is not synchronized between players, which would cause a desync. The alternative is to use `frameCount * gameSpeedMsPerFrame[gameSpeed]` or possibly just `frameCount * 42` assuming fastest speed.
 
 elapsedTime is a low resolution clock which ticks up every 15 frames, but trivial to query compared to other timers since it is a built-in condition, may not want to use it normally however. countdownTimer ticks down at the same rate but maps may utilize this so it should be left untouched.
 
@@ -330,7 +330,7 @@ elapsedTime is a low resolution clock which ticks up every 15 frames, but trivia
 
 `std::clock` can simply be implemented as `GetTickCount() - programStartTickCount`.
 
-The limitation is that the clock does not update while triggers are being executed.
+The limitation is that the clock does not update while triggers are being executed. 
 
 #### Streams
 fstreams can be done as an in-memory filesystem. ostream can be DisplayTextMessage. istream can be reading player sent messages (may have an issue discerning what was printed vs what is being read in for some cases).
