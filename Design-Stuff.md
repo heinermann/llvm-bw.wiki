@@ -40,16 +40,17 @@ Can advance in the following way:
 4. [ ] Implement subset of current trigger actions as intrinsic functions.
 5. [ ] Structs/unions
 6. [ ] Branching
-7. [ ] Loops
-8. [ ] Functions
-9. [ ] Floating point values
-10. [ ] Strings
-11. [ ] stdio/iostream
-12. [ ] ctime/chrono
-13. [ ] In-memory filesystem
-14. [ ] Exceptions
-15. [ ] Fake threads
-16. [ ] Localization
+7. [ ] Implement all trigger conditions/actions as intrinsics.
+8. [ ] Loops
+9. [ ] Functions
+10. [ ] Floating point values
+11. [ ] Strings
+12. [ ] stdio/iostream
+13. [ ] ctime/chrono
+14. [ ] In-memory filesystem
+15. [ ] Exceptions
+16. [ ] Fake threads
+17. [ ] Localization
 
 ## Runtime Flow
 Complexity will be in the form of `#T#C#A` where `#A` is the number of actions, `#C` is the number of conditions, and `#T` is the number of triggers. Some actions are appended to any other trigger, and some actions are part of the additional trigger. This helps identify which operations will be more performant than others.
@@ -60,21 +61,59 @@ Call `main()` once, when main returns the program ends, just like an actual prog
 `main()` will be called with a prologue and epilogue, initial triggers part of the normal TRIG section will kick off the execution. *All of these will have the condition `Memory at 0x006509A0 with mask 0xFFFF is equal to 30`.* On frame 1 we can kick off the cycle as follows:
 
 #### First trigger cycle
-##### Part 1 - Create a path to begin executing our embedded triggers
-1. Copy currentPlayer(0x006509B0) somewhere to scratch space (since this value can only be 0-7, we only need 3 triggers).
-2. For each of 8 players, set 0x0051A288 + 12 * player (trigger pointer head) to `0x005993D4 mapSTRsectionPointer` + offset for our embedded triggers. 32 triggers to copy, then 1 trigger to add the final offset. Each of them will have 8 actions to hit all 8 targets.
+##### Part 1 - Create a path to begin executing our embedded triggers (292 triggers)
+1. For each of 8 players, copy 0x0051A288 + 12 * player to some scratch memory for further processing (32*8 triggers).
+2. For each of 8 players, set 0x0051A288 + 12 * player to `0x005993D4 mapSTRsectionPointer` + offset for our embedded triggers. 32 triggers to copy, then 1 trigger to add the final offset. Each of them will have 8 actions to hit all 8 targets.
 
-##### Part 2 - Apply relocations
-1. Have currentPlayer point to `0x005993D4 mapSTRsectionPointer` (32 triggers copy).
-2. For each relocation,
-  1. Add the relocation's offset (difference from last relocation) to currentPlayer so that it's pointing to it.
-  2. If the relocation is pre/next, use 32 triggers to add `0x005993D4 mapSTRsectionPointer` to the relocation to make it proper.
-  3. If the relocation is Deaths/SetDeaths then use 30 triggers to add `0x005993D4 mapSTRsectionPointer`/4.
+##### Part 2 - Prepare relocation triggers
+Setting up relocation could potentially cost tens of thousands of triggers. The alternative is to set up a fast variable in scratch space, and setting up our triggers to update CP and the trigger next ptr to drastically reduce the trigger count from 32 per relocation to 2 per relocation. The first trigger in STR space should already point directly to this address so no relocation to point to this is necessary.
 
-#### Part 3
+1. Set up write-only fast variable in scratch space (10 actions). We'll call this "strPtr".
+2. Set up write-only fast variable in scratch space (10 actions). We'll call this "strPtrPlayer".
+3. Set up write-only fast variable in scratch space (10 actions). We'll call this "currentPtrPlayer".
+4. For 32 triggers:
+  - Copy `0x005993D4 mapSTRsectionPointer` to strPtr. 
+  - Copy `0x005993D4 mapSTRsectionPointer`/4 to strPtrPlayer.
+  - Copy `0x005993D4 mapSTRsectionPointer`/4 to currentPtrPlayer.
+  - In addition, set the next ptr for all of the above to strPtr.
+5. Add the death table offset for players to strPtrPlayer and currentPtrPlayer (2 action).
 
 #### Second trigger cycle
+##### Part 1 - next ptr relocation
+1. Set currentPtrPlayer's modifier to Set, and target to CurrentPlayer (2 actions).
+2. Set currentPtrPlayer's next ptr to the next trigger (using addition since it already points to STR).
+3. Next trigger, currentPtrPlayer will be applied and set CP to the string address.
+4. Next trigger, set strPtr's modifier to Add (1 action)
+5. Set strPtr's player to CurrentPlayer. (1 action)
+6. Set strPtr's next to the next trigger in this block (1 action)
+7. Add CP to have it point to the first relocation. (1 action)
+8. Next trigger, strPtr will apply and add the offset.
+9. Repeat steps 6 through 8 for every fixed memory address relocation.
 
+##### Part 2 - group modifier relocation
+Repeat Part 1, instead of strPtr use strPtrPlayer and go through the relocations for groups/players.
+
+##### Part 3 - Finish setup
+By this point all of the relocation stuff has been applied and we can start doing fancier things. Setting next pointers can be done directly because all of the SetDeaths actions' values and targets have been updated to be accurate and no longer need to be dereferenced.
+
+1. Set a new fast variable executionPtr to strPtr. (1T4A execution as described below)
+2. Add to executionPtr to point to the prologue. (1A)
+3. For each of 8 players, set 0x0051A288 + 12 * player to executionPtr (1T4A * 8)
+
+* executionPtr will be re-used later.
+
+#### Third+ trigger cycle
+##### Part 1 - Prologue (run once)
+Initializing static variables, constructors, etc. Normal C++ globals stuff. Getting std::time and other things.
+
+##### Part 2 - Prologue (run always)
+Updating tick counts and time.
+
+##### Part 2 - Application
+This is just normal application code at this point.
+
+##### Part 3 - Epilogue
+Reset CurrentPlayer, anything we need to support user managed triggers. Set Prologue's next ptr to executionPtr (for `yield()`).
 
 ### Yield
 In order to return control flow back to BW and store the running position, we can have an intrinsic `yield()` function. This function hardcodes this trigger/block to be the end of the trigger list, but also writes the next block to the entry trigger (first trigger executed) so that control is resumed in the post-yield block.
