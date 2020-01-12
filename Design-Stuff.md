@@ -63,7 +63,9 @@ Call `main()` once, when main returns the program ends, just like an actual prog
 #### First trigger cycle
 ##### Part 1 - Create a path to begin executing our embedded triggers (292 triggers)
 1. For each of 8 players, copy 0x0051A288 + 12 * player to some scratch memory for further processing (32*8 triggers).
-2. For each of 8 players, set 0x0051A288 + 12 * player to `0x005993D4 mapSTRsectionPointer` + offset for our embedded triggers. 32 triggers to copy, then 1 trigger to add the final offset. Each of them will have 8 actions to hit all 8 targets.
+2. For each of 8 players, set 0x0051A288 + 12 * player to `0x005993D4 mapSTRsectionPointer` + offset for our embedded triggers. 32 triggers to copy, then 1 trigger with 8 actions to add the final offset to each.
+
+* We save these to use later to restore the user's original map triggers from the program's epilogue. Each of these initial triggers can have a condition to prevent them from being fired twice. Downside is we'll be iterating on 292 triggers per update. We can resolve this by adding more setup code to skip and discard all 292 of them, and only run the user's triggers. Alternatively we can move the user's triggers to the STR section with everything else which may be easier to handle.
 
 ##### Part 2 - Prepare relocation triggers
 Setting up relocation could potentially cost tens of thousands of triggers. The alternative is to set up a fast variable in scratch space, and setting up our triggers to update CP and the trigger next ptr to drastically reduce the trigger count from 32 per relocation to 2 per relocation. The first trigger in STR space should already point directly to this address so no relocation to point to this is necessary.
@@ -72,10 +74,10 @@ Setting up relocation could potentially cost tens of thousands of triggers. The 
 2. Set up write-only fast variable in scratch space (10 actions). We'll call this "strPtrPlayer".
 3. Set up write-only fast variable in scratch space (10 actions). We'll call this "currentPtrPlayer".
 4. For 32 triggers:
-  - Copy `0x005993D4 mapSTRsectionPointer` to strPtr. 
-  - Copy `0x005993D4 mapSTRsectionPointer`/4 to strPtrPlayer.
-  - Copy `0x005993D4 mapSTRsectionPointer`/4 to currentPtrPlayer.
-  - In addition, set the next ptr for all of the above to strPtr.
+  1. Copy `0x005993D4 mapSTRsectionPointer` to strPtr. 
+  2. Copy `0x005993D4 mapSTRsectionPointer`/4 to strPtrPlayer.
+  3. Copy `0x005993D4 mapSTRsectionPointer`/4 to currentPtrPlayer.
+  4. ~~In addition, set the next ptr for all of the above to strPtr.~~
 5. Add the death table offset for players to strPtrPlayer and currentPtrPlayer (2 action).
 
 #### Second trigger cycle
