@@ -109,10 +109,10 @@ Initializing static variables, constructors, etc. Normal C++ globals stuff. Gett
 ##### Part 2 - Prologue (run always)
 Updating tick counts and time.
 
-##### Part 2 - Application
+##### Part 3 - Application
 This is just normal application code at this point.
 
-##### Part 3 - Epilogue
+##### Part 4 - Epilogue
 Reset CurrentPlayer, anything we need to support user managed triggers. Set Prologue's next ptr to executionPtr (for `yield()`).
 
 ### Yield
