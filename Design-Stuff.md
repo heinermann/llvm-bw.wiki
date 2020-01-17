@@ -359,7 +359,7 @@ while(1) {
 
 Realistically it will be better (at least initially) to separate blocks as they are laid out in the IR and between function calls. Ignore conditions once is still useful for the simple `do {  } while( )`.
 
-#### Abusing AISCript opcodes
+#### Abusing AIScript opcodes
 IIRC AIScript is writable. We can additionally utilize all of the AIScript opcodes as needed, writing to AIScript dynamically and use RunAIScript. The downside is it isn't synchronized with trigger runtime. I'm not sure exactly what is useful in here yet.
 
 - [AIScript opcodes](https://docs.google.com/document/d/1KXbIDuIBnacWwpJJxSQePmIhc1GKuEgRZxtf8cLi_Qo)
