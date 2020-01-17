@@ -28,6 +28,11 @@ Run-once checking can be achieved by comparing `0x006509A0 triggerTimer` to 30. 
 ### Optimization
 This will always be a problem because the programs will always be slooowwwww. With triggers it is effectively worse than an interpreter. The goal here is optimize the operations and flow to use the least amount of processing power.
 
+### Drawing
+We haven't figured out a good drawing mechanism yet so this will require experimentation. One way is to draw with units running specific iscripts, or maybe draw with death animations since there are only 1700 units. 1700 units at 1 unit per pixel would be about 41x41 resolution. Player colours can be used as a palette, some colours can come from other images/iscripts or drawing functions.
+
+Using text could be interesting and has a few colours but we only get 11 lines of it with 218 bytes per line, and is impacted by whether you are in remastered or classic mode.
+
 ## Operations
 I don't know how large the space of LLVM IR is but I plan on implementing things as I encounter them.
 
