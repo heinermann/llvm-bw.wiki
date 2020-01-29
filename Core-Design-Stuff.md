@@ -166,15 +166,34 @@ Memory model will be as follows:
 +- Program's triggers
 +- Global variable triggers
 +- Register space
++- Stack variable space
 +- Stack space (fixed size)
 +- Dynamic space
 ```
 
 Since a fast variable is not a contiguous model, code would break if we tried to apply it to everything.
 
-For registers however, fast variables are perfect.
+For registers and integer stack variables however, fast variables are perfect. We can create overlapped fast var arrays overlapping each other every 528 bytes per [this code](https://gist.github.com/heinermann/743a6822925812f26099dbf16f7ad0cd). 528 is important because it is divisible by 12*4 without any conflicts with other overlapped triggers. This allows us to add/sub/set different variables *without* changing current player, leading to fewer triggers. For example we can set the current player to the first variable, and to refer to the second - instead of using deaths of unitType 0, we can use deaths of unitType 11. Since the unit type field can go up to 65535, we can have 5957 variables using this mechanism (and otherwise alter current player if more is needed).
 
-We can create overlapped fast var arrays overlapping each other every 528 bytes per [this code](https://gist.github.com/heinermann/743a6822925812f26099dbf16f7ad0cd). 528 is important because it is divisible by 12*4. This allows us to add/sub/set different variables *without* changing current player, leading to fewer triggers. For example we can set the current player to the first variable, and to refer to the second - instead of using deaths of unitType 0, we can use deaths of unitType 11. Since the unit type field can go up to 65535, we can have 5957 variables using this mechanism (and otherwise alter current player if more is needed).
+Example with stack variables:
+```
+%s1 += 5;
+%s2 += 5;
+%s3 -= 1;
+
+Without the addressing scheme above would compile to (assume current player is pointing to the stack variable location):
+SetDeaths(203155, Add, 1, 0);
+SetDeaths(CurrentPlayer, Add, 5, 0);
+SetDeaths(203155, Add, 1, 0);
+SetDeaths(CurrentPlayer, Add, 5, 0);
+SetDeaths(203155, Add, 1, 0);
+SetDeaths(CurrentPlayer, Add, 0xFFFFFFFF, 0);
+
+With the addressing scheme would compile to (assume current player is pointing to the stack variable location):
+SetDeaths(CurrentPlayer, Add, 5, 11);
+SetDeaths(CurrentPlayer, Add, 5, 22);
+SetDeaths(CurrentPlayer, Add, 0xFFFFFFFF, 33);
+```
 
 
 ### Subtracting Deaths
