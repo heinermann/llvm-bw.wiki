@@ -366,6 +366,14 @@ Realistically it will be better (at least initially) to separate blocks as they 
 #### Abusing AIScript opcodes
 IIRC AIScript is writable. We can additionally utilize all of the AIScript opcodes as needed, writing to AIScript dynamically and use RunAIScript. The downside is it isn't synchronized with trigger runtime. I'm not sure exactly what is useful in here yet.
 
+It can be used to write to some memory that is otherwise unavailable to EUDs, but not beyond the scope of the AIScript (Specifically between 0x0068FEE8 and 0x00692628). Region information in particular may be useful.
+
+It can also be used to call a different create unit function, `create_unit` unit type at (x,y) for the script player. Units with cloaking ability will automatically be cloaked. There are fewer restrictions on where the unit can be created than the trigger CreateUnit action.
+
+The `debug` opcode might be useful for printing text. The string should not exceed 220 bytes. It will be displayed as if it were a chat message from the player.
+
+AIScripts are run before triggers, so using RunAIScript will have the code execute on the next trigger cycle.
+
 - [AIScript opcodes](https://docs.google.com/document/d/1KXbIDuIBnacWwpJJxSQePmIhc1GKuEgRZxtf8cLi_Qo)
 
 #### Random number
@@ -420,3 +428,4 @@ Unfortunately copying variables to and reading the result will cost more than th
 ## References
 - [\[EUD\] Virtual Triggers](http://www.staredit.net/topic/17546/)
 - [Hacker's Delight](https://doc.lagout.org/security/Hackers%20Delight.pdf)
+- [AIScript opcodes](https://docs.google.com/document/d/1KXbIDuIBnacWwpJJxSQePmIhc1GKuEgRZxtf8cLi_Qo)
