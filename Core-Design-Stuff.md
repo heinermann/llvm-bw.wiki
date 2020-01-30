@@ -398,3 +398,4 @@ AIScripts are run before triggers, so using RunAIScript will have the code execu
 - [\[EUD\] Virtual Triggers](http://www.staredit.net/topic/17546/)
 - [Hacker's Delight](https://doc.lagout.org/security/Hackers%20Delight.pdf)
 - [AIScript opcodes](https://docs.google.com/document/d/1KXbIDuIBnacWwpJJxSQePmIhc1GKuEgRZxtf8cLi_Qo)
+- [Supported EUD Addresses](https://docs.google.com/spreadsheets/d/195jZK7Ap71eO1-qdVskC2xsVl7EbNdVp0hbh7N3D38A)
