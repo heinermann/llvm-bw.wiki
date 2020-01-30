@@ -352,7 +352,6 @@ Perform load from memory w/ bitwise not, add 1. 32T32C33A
 ### Multiplication
 This would be a combination of bitwise shift left, with addition. Needs more thought.
 
-
 ### Other ideas
 Not sure where these could be useful (they certainly sound useful), so I'll catalog them here:
 
@@ -394,55 +393,6 @@ The `debug` opcode might be useful for printing text. The string should not exce
 AIScripts are run before triggers, so using RunAIScript will have the code execute on the next trigger cycle.
 
 - [AIScript opcodes](https://docs.google.com/document/d/1KXbIDuIBnacWwpJJxSQePmIhc1GKuEgRZxtf8cLi_Qo)
-
-#### Random number
-The RNG in Starcraft can be altered by randomizing a switch with an action with the following formula:
-```
-rng = 0x15A4E35 * rng + 1
-```
-
-Random numbers can be generated easily by randomizing one switch and reading this number. In order to preserve the switch usage, we can have two triggers, as follows:
-
-```
-Conditions:
-  Switch(256, IsSet)
-Actions:
-  SetSwitch(256, Randomize)
-  SetSwitch(256, Set)
-
-Conditions:
-  Switch(256, IsUnset)
-Actions:
-  SetSwitch(256, Randomize)
-  SetSwitch(256, Reset)
-```
-
-This saves us from having to implement rand() ourselves. The RNG can be incremented via AIScript but AI Scripts are not run synchronously. Costs **2T2C2A**.
-
-#### GetTickCount() and time stuff
-~~`0x0051CE8C lastInputTickCount` gives `-GetTickCount()` updates every 10ms. Implementing OS level GetTickCount would be to read this and negate it w/ 32T32C33A. This is the most accurate clock we have access to for `std::chrono::steady_clock` and `std::chrono::high_resolution_clock`.~~ Unfortunately this is not usable since GetTickCount() is not synchronized between players, which would cause a desync. The alternative is to use `frameCount * gameSpeedMsPerFrame[gameSpeed]` or possibly just `frameCount * 42` assuming fastest speed.
-
-elapsedTime is a low resolution clock which ticks up every 15 frames, but trivial to query compared to other timers since it is a built-in condition, may not want to use it normally however. countdownTimer ticks down at the same rate but maps may utilize this so it should be left untouched.
-
-`0x006D0F38 replay_gameInit_randomSeed` from the replay header contains the initial random seed, which is actually the result of `std::time(0)` - the number of seconds since 1970-01-01. From here we can take the tick count from frame 1 and roughly compute (with GetTickCount()) a `std::chrono::system_clock` and provide `std::time`.
-
-`std::clock` can simply be implemented as ~~`GetTickCount() - programStartTickCount`~~ `frameCount * 42`.
-
-The limitation is that the clock does not update while triggers are being executed. 
-
-#### Streams
-fstreams can be done as an in-memory filesystem. ostream can be DisplayTextMessage. istream can be reading player sent messages (may have an issue discerning what was printed vs what is being read in for some cases).
-
-### Failed Ideas
-#### Switches
-Switches have the ability to set/reset/toggle/randomize any bits. This can be useful and I'd like to fit it in somehow. It may require reserving 32 switches.
-
-Since we have the mask now, we can compare and set bits individually, making switches useless (except for invoking RNG increments).
-
-#### Locations
-It's possible to do `(A + B) / 2` in a single action by utilizing locations. The only restriction is that the values will lock to the map bounds, and the fact that it utilizes a location which may actually make it more expensive than the 31-trigger bitwise shift right. This may be circumvented by using inverted locations however.
-
-Unfortunately copying variables to and reading the result will cost more than the addition and division algorithms from earlier.
 
 ## References
 - [\[EUD\] Virtual Triggers](http://www.staredit.net/topic/17546/)
