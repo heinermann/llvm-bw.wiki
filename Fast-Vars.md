@@ -36,3 +36,35 @@ SetDeaths(CurrentPlayer, Add, 0xFFFFFFFF, 33);
 ```
 
 ## Data Layout
+See [this spreadsheet](https://docs.google.com/spreadsheets/d/1faRnTs3lh8fjERNzqA_C-q1I-UrFSWGMqXKxXiU10i4/edit?usp=sharing).
+
+## Setup
+For overlapped read (R) and write (W).
+```
+// W: Next is assumed to be overwritten by the caller so we don't need to set it on init
+SetMemory(Base + 20, SetTo, 0); // W: condition type (no condition)
+SetMemory(Base + 24, SetTo, 0); // W: condition flags (enabled)
+SetMemory(Base + 328, SetTo, 0xFFFFFFFF); // W: action mask
+// R: Next is assumed to be overwritten by the caller so we don't need to set it on init
+SetMemory(Base + 340, SetTo, 0xFFFFFFFF); // R: condition mask
+// R/W: group (target) @Base+344 is expected to be overwritten by the caller
+// R/W: number/amount @Base+348 is expected to be initialized elsewhere
+// R/W: type/action/type2/unitType/comparison/condition @Base+352 is expected to be overwritten by the caller
+SetMemory(Base + 356, SetTo, 0x43530000); // R/W: "SC" to enable bitmasking
+SetMemory(Base + 372, SetTo, 0); // R: second condition type (no condition)
+SetMemory(Base + 376, SetTo, 0); // R: second condition flags (enabled)
+SetMemory(Base + 384, SetTo, 0); // W: second action type (no action)
+SetMemory(Base + 388, SetTo, 0); // W: second action flags (enabled)
+SetMemory(Base + 676, SetTo, <Mem address of R: next>); // R: Action to self-modify the next pointer
+// R: number @Base+680 will be overwritten by the caller
+SetMemory(Base + 684, SetTo, 0x072D0000); // R: "SetDeaths" and "SetTo" part of the self-modify action
+SetMemory(Base + 688, SetTo, 0); // R: Mask setting
+SetMemory(Base + 716, SetTo, 0); // R: second action type (no action)
+SetMemory(Base + 720, SetTo, 0); // R: second action flags (enabled)
+SetMemory(Base + 2376, SetTo, 4); // W: Preserve trigger
+// W: currentAction @Base+2404 will be reset by Starcraft on its own
+SetMemory(Base + 2708, SetTo, 4); // R: Preserve trigger
+// R: currentAction @Base+2736 will be reset by Starcraft on its own
+```
+One of these setups takes 16A, so one trigger can set up to 4 fast variables.
+
