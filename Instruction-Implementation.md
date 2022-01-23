@@ -3,19 +3,21 @@ Originally part of [Core Design Stuff](https://github.com/heinermann/llvm-bw/wik
 ## Subtraction
 Deaths subtraction is unsigned. If the result of unsigned subtraction were to be below 0, then it is set to 0. To do signed subtraction below 0 you would need to add the negative instead. In order to do signed subtraction of A and B it would look like `A + ~B + 1`.
 
-## Bitwise not
-We can subtract the variable from 0xFFFFFFFF to get a bitwise not.
-
-- `B = ~A` -> 1T5A - 1 action for setting B to 0xFFFFFFFF, 1T4A for variable op
-- `A = ~A -> B = ~A; A = B` -> 2T9A (1T5A + 1T4A) - Same as above but also needs to copy B back to A. (see variable assignment)
-
 ## Negation
 Since it is not possible to subtract the variable from 0 (result would be 0 because of a BW check), we need to do `~V + 1`.
 
 - `B = -A -> B = ~A + 1` -> 1T6A - Same as bitwise not with extra addition.
 - `A = -A -> B = ~A + 1; A = B` -> 2T10A (1T6A + 1T4A) - Same as above but copy B back to A.
 
-## Bitwise and
+## Bitwise Operators
+
+### Not
+We can subtract the variable from 0xFFFFFFFF to get a bitwise not.
+
+- `B = ~A` -> 1T5A - 1 action for setting B to 0xFFFFFFFF, 1T4A for variable op
+- `A = ~A -> B = ~A; A = B` -> 2T9A (1T5A + 1T4A) - Same as above but also needs to copy B back to A. (see variable assignment)
+
+### And
 Using the super secret value mask, we can easily cut bits off using an inverted mask and setting the value to 0, or setting another variable using a mask on the current one. In the case of `A & B` we can set A to 0 using the mask of ~B.
 
 Example:
@@ -34,7 +36,7 @@ A &= Constant -> A = 0 with mask of ~Constant
 - `B = A & Constant` -> 1T5A - Copy A to B and do the above. It would be more costly to set up the variable to use a mask (2 additional actions for setup, and 2 more for teardown).
 - `A &= B` -> 1T6A - Copy ~B to mask of SetDeaths in next trigger, set A to 0 using mask.
 
-## Bitwise or
+### Or
 Using the mask, set the target using itself as the mask.
 
 i.e.
@@ -47,48 +49,16 @@ A |= Constant -> A = Constant with mask of Constant
 - `B = A | Constant` -> 1T5A - Copy A to B, apply above.
 - `A |= B` -> 1T5A - Copy B to mask of SetDeaths in next trigger, set A to 0xFFFFFFFF using mask.
 
-## Bitwise xor
-
-### Background
-Since it masks each value before adding them and also masks the result, then it will work as follows:
-
-```
-A  = 10100110
-B  = 01110100
-
-X = A + B using mask 01010101 = 00000100 + 01010100 using mask 01010101 = 01010000
-Y = A + B using mask 10101010 = 10100010 + 00100000 using mask 10101010 = 10000010
-X + Y = 11010010 = A ^ B
-```
-
-Some XOR properties:
-- `A ^ B = (A | B) & ~(A & B)`
-- `A ^ B = (A & ~B) | (~A & B)`
-
-Example:
-```
-X = A & 10101010 // 1T5A
-// init mask // 2A
-X += (B & 10101010) &= 10101010 // 1T4A
-// teardown mask // 2A
-
-Y = A & 01010101 // 1T5A
-// init mask // 2A
-Y += (B & 01010101) &= 01010101 // 1T4A
-// teardown mask // 2A
-
-X += Y // 1T4A
-```
-~~Costing 5T30A.~~ (???)
+### Xor
 
 - `A ^= Constant` -> 2A - Add constant with mask b01010101, add constant again with mask b10101010.
 - `A ^= B` -> 3T10A - Set fastvar target and modifier to add (2A). Set fastvar mask to b01010101 and jump address (1T2A), jump to fastvar assignment (1T1A). Set fastvar mask to b10101010 and jump address (2A), jump to fastvar assignment (1T1A).
 - `A = B ^ Constant` -> 1T6A - Copy B to A and apply above.
 
 
-## Bitwise shift left
+### Shift left
 
-### Method 1: Repeated adding (fastvar)
+#### Method 1: Repeated adding (fastvar)
 Adding a variable with itself constitutes a bitwise shift left and shifting by one can be done in one `SetDeaths` action (the action the variable resides in).
 
 One way to do it would be to prime the action and have it called N times, i.e.
@@ -108,14 +78,14 @@ T1 -> V -> Tn -> V -> Tn -> V
 
 Costing (2n)T(2n+2)A where n is the number to shift by.
 
-### Method 2: Conditional bit checking (copy of mem)
+#### Method 2: Conditional bit checking (copy of mem)
 The best use case for this is for making a copy from a memory location (non-fastvar).
 
 32-n triggers with bitmask conditions, similar to loading immediates from memory but conditionally setting different target bits. Additional action to set the remaining bits.
 
 Costs (32-n)T(32-n)C(32-n+1)A
 
-### Method 3: In-place arithmetic (mem by a constant)
+#### Method 3: In-place arithmetic (mem by a constant)
 1. For each bit shifted (from highest to lowest):
     1. Set the range [destination bit, source bit) to 0 using a mask. (source bit excluded)
     2. Add b0111... (destination bit = 0, followed by n ones until the source bit) with mask of b11...n in [destination bit, source bit].
@@ -124,7 +94,7 @@ Costs (32-n)T(32-n)C(32-n+1)A
 
 This costs (2(32-n)+1)A since you can just run all these actions in a single shared trigger.
 
-### Method 4: Parallel arithmetic (fastvar by a constant)
+#### Method 4: Parallel arithmetic (fastvar by a constant)
 Efficient for small n, inefficient for large n.
 
 1. Make n-1 additional copies of the value into other fastvars - 2(n-1)T(n+3)A, assume the targets are already dedicated write-only fastvars with proper masks pointing to the original fastvar with set.
@@ -135,21 +105,21 @@ Efficient for small n, inefficient for large n.
 
 The outcome ends up being (4n-4)T(5n+1)A (?). This version is apparently quite inefficient.
 
-### Method comparison
+#### Method comparison
 [Comparison Doc](https://docs.google.com/spreadsheets/d/1FD2UyEpZN1GRMDjJnqOJFsBTKDlWfxrTn8B0_r5XA_s/edit?usp=sharing).
 
 
-## Bitwise shift right
+### Shift right
 It's possible to divide by 2 by centering a small location over a large location, however I would want to avoid the use of locations if at all possible, it might be off because of map boundaries as well, plus copying the result would cost more anyway.
 
-### Method 1: Conditional bit checking (copy of mem)
+#### Method 1: Conditional bit checking (copy of mem)
 The best use case for this is for making a copy from a memory location (non-fastvar).
 
 32-n triggers with bitmask conditions, similar to loading immediates from memory but conditionally setting different target bits. Additional action to set the remaining bits.
 
 Costs (32-n)T(32-n)C(32-n+1)A
 
-### Method 2: In-place arithmetic (mem by a constant)
+#### Method 2: In-place arithmetic (mem by a constant)
 Abuse the property of never dipping below zero in subtraction to bit shift efficiently.
 
 1. Set the lowest n bits to 0.
@@ -160,19 +130,19 @@ Abuse the property of never dipping below zero in subtraction to bit shift effic
 This is a pretty effective (32-n + 1)A.
 
 
-## Rotate left/right
+### Rotate left/right
 
 ROL n = ROR 32 - n
 
-### Method 1: Conditional bit checking (copy of mem)
+#### Method 1: Conditional bit checking (copy of mem)
 32T32C32A, similar to the copy method in bit shifting but all bits are accounted for.
 
-### Method 2: In-place arithmetic (mem)
+#### Method 2: In-place arithmetic (mem)
 1. Copy the least bits to a predefined fastvar with their appropriate shift. (nTnCnA)
 2. Perform the most performant shift operation from above on the larger portion of the problem.
 3. Set the temp fastvar to write the rotated bits back to the original value. (1T1A assuming modifier/mask/target were pre-set)
 
-### Method comparison
+#### Method comparison
 [Comparison Doc](https://docs.google.com/spreadsheets/d/1FD2UyEpZN1GRMDjJnqOJFsBTKDlWfxrTn8B0_r5XA_s/edit?usp=sharing).
 
 
