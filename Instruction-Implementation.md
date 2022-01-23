@@ -7,7 +7,8 @@ Deaths subtraction is unsigned. If the result of unsigned subtraction were to be
 Since it is not possible to subtract the variable from 0 (result would be 0 because of a BW check), we need to do `~V + 1`.
 
 - `B = -A -> B = ~A + 1` -> 1T6A - Same as bitwise not with extra addition.
-- `A = -A -> B = ~A + 1; A = B` -> 2T10A (1T6A + 1T4A) - Same as above but copy B back to A.
+- ~~`A = -A -> B = ~A + 1; A = B` -> 2T10A (1T6A + 1T4A) - Same as above but copy B back to A.~~
+- `A = -A` -> 3A - Same as bitwise not with extra addition.
 
 ## Bitwise Operators
 
@@ -15,7 +16,8 @@ Since it is not possible to subtract the variable from 0 (result would be 0 beca
 We can subtract the variable from 0xFFFFFFFF to get a bitwise not.
 
 - `B = ~A` -> 1T5A - 1 action for setting B to 0xFFFFFFFF, 1T4A for variable op
-- `A = ~A -> B = ~A; A = B` -> 2T9A (1T5A + 1T4A) - Same as above but also needs to copy B back to A. (see variable assignment)
+- ~~`A = ~A -> B = ~A; A = B` -> 2T9A (1T5A + 1T4A) - Same as above but also needs to copy B back to A. (see variable assignment)~~
+- `A = ~A` -> 2A - Add 0xFFFFFFFF with mask b101010..., add 0xFFFFFFFF with mask b010101...
 
 ### And
 Using the super secret value mask, we can easily cut bits off using an inverted mask and setting the value to 0, or setting another variable using a mask on the current one. In the case of `A & B` we can set A to 0 using the mask of ~B.
