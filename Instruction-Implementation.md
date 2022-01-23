@@ -48,7 +48,7 @@ A |= Constant -> A = Constant with mask of Constant
 - `A |= B` -> 1T5A - Copy B to mask of SetDeaths in next trigger, set A to 0xFFFFFFFF using mask.
 
 ## Bitwise xor
-This depends entirely on how the mask works. If it masks each value before adding them and also masks the result, then it will work as follows:
+Since it masks each value before adding them and also masks the result, then it will work as follows:
 
 ```
 A  = 10100110
@@ -63,24 +63,7 @@ Some XOR properties:
 - `A ^ B = (A | B) & ~(A & B)`
 - `A ^ B = (A & ~B) | (~A & B)`
 
-Without using a variable mask it could probably work like this:
-```
-// 
-M = A & 10101010 // 1T5A
-N = B & 10101010 // 1T5A
-M += N // 1T4A
-M = 0 with mask of 01010101 // 1A
-
-O = A & 01010101 // 1T5A
-P = B & 01010101 // 1T5A
-O += P // 1T4A
-O = 0 with mask of 10101010 // 1A
-
-M += O // 1T4A
-```
-This costs a heavy 7T34A.
-
-If we allowed setting the mask on variables it would look more like
+Example:
 ```
 X = A & 10101010 // 1T5A
 // init mask // 2A
@@ -94,10 +77,12 @@ Y += (B & 01010101) &= 01010101 // 1T4A
 
 X += Y // 1T4A
 ```
-Costing 5T30A. So it appears that being able to set the mask will come in handy.
+Costing 5T30A.
 
 
 ## Bitwise shift left
+
+### Method 1: Repeated adding (fastvar)
 Adding a variable with itself constitutes a bitwise shift left and shifting by one can be done in one `SetDeaths` action (the action the variable resides in).
 
 One way to do it would be to prime the action and have it called N times, i.e.
@@ -115,19 +100,75 @@ V:
 T1 -> V -> Tn -> V -> Tn -> V
 ```
 
-This is at least better than bitwise shift right, at (2n)T(2n+2)A. However if n > 16 it may be better to use the same algorithm as bitwise shift right.
+Costing (2n)T(2n+2)A where n is the number to shift by.
 
-This seems extensive, I'm hoping to find a cleaner way to do this. It may be easier initially to simply use the 31T31C32A algorithm.
+### Method 2: Conditional bit checking (copy of mem)
+The best use case for this is for making a copy from a memory location (non-fastvar).
+
+32-n triggers with bitmask conditions, similar to loading immediates from memory but conditionally setting different target bits. Additional action to set the remaining bits.
+
+Costs (32-n)T(32-n)C(32-n+1)A
+
+### Method 3: In-place arithmetic (mem by a constant)
+1. For each bit shifted (from highest to lowest):
+  1. Set the range [destination bit, source bit) to 0 using a mask. (source bit excluded)
+  2. Add b0111... (destination bit = 0, followed by n ones until the source bit) with mask of b11...n in [destination bit, source bit].
+  3. Repeat until source bit at position 0.
+2. Set right-most n bits to 0 with a mask.
+
+This costs (2(32-n)+1)A since you can just run all these actions in a single shared trigger.
+
+### Method 4: Parallel arithmetic (fastvar by a constant)
+Efficient for small n, inefficient for large n.
+
+1. Make n-1 additional copies of the value into other fastvars - 2(n-1)T(n+3)A, assume the targets are already dedicated write-only fastvars with proper masks pointing to the original fastvar with set.
+2. For each copy including the original in index k:
+    1. Set to 0 using repeated mask of b1...(n times) with a 0 replacing the 1 at index k. i.e. b011101110111...
+    2. Do a maskless addition of b1...(n times) with a 0 replacing the 1 at index copies-k (reverse of previous step). i.e. b111011101110...
+3. Add each copy back to the original. 2(n-1)T2(n-1)A
+
+The outcome ends up being (4n-4)T(5n+1)A (?). This version is apparently quite inefficient.
+
+### Method comparison
+[Comparison Doc](https://docs.google.com/spreadsheets/d/1FD2UyEpZN1GRMDjJnqOJFsBTKDlWfxrTn8B0_r5XA_s/edit?usp=sharing).
+
 
 ## Bitwise shift right
-It's possible to divide by 2 by centering a small location over a large location, however I would want to avoid the use of locations if at all possible, it might be off because of map boundaries as well.
+It's possible to divide by 2 by centering a small location over a large location, however I would want to avoid the use of locations if at all possible, it might be off because of map boundaries as well, plus copying the result would cost more anyway.
 
-Maybe [reading stuff](https://en.wikipedia.org/wiki/Division_algorithm) might help.
+### Method 1: Conditional bit checking (copy of mem)
+The best use case for this is for making a copy from a memory location (non-fastvar).
 
-The straightforward way is to just use 31 triggers with bitmask conditions, similar to loading immediates from memory. This can be done in-place by operating lowest to highest bit. This costs 31T31C32A. The extra action is to set the high bit to 0 for unsigned numbers. The number of triggers decreases respectively by the number of bits being shifted.
+32-n triggers with bitmask conditions, similar to loading immediates from memory but conditionally setting different target bits. Additional action to set the remaining bits.
+
+Costs (32-n)T(32-n)C(32-n+1)A
+
+### Method 2: In-place arithmetic (mem by a constant)
+Abuse the property of never dipping below zero in subtraction to bit shift efficiently.
+
+1. Set the lowest n bits to 0.
+2. For each bit shifted (from lowest to highest):
+  1. Subtract b0111... (source bit = 0, followed by n ones until the destination bit) with mask of b11...n in [source bit, destination bit].
+  2. Repeat until source bit at position 31.
+
+This is a pretty effective (32-n + 1)A.
+
 
 ## Rotate left/right
-32T32C32A, same as bit shifting but with a looping bit.
+
+ROL n = ROR 32 - n
+
+### Method 1: Conditional bit checking (copy of mem)
+32T32C32A, similar to the copy method in bit shifting but all bits are accounted for.
+
+### Method 2: In-place arithmetic (mem)
+1. Copy the least bits to a predefined fastvar with their appropriate shift. (nTnCnA)
+2. Perform the most performant shift operation from above on the larger portion of the problem.
+3. Set the temp fastvar to write the rotated bits back to the original value. (1T1A assuming modifier/mask/target were pre-set)
+
+### Method comparison
+[Comparison Doc](https://docs.google.com/spreadsheets/d/1FD2UyEpZN1GRMDjJnqOJFsBTKDlWfxrTn8B0_r5XA_s/edit?usp=sharing).
+
 
 ## Comparisons and Branching
 Comparisons with variables that require a branch need to call an additional trigger anyway, so it's best to utilize the trigger we already set up. This will require **1T1C5A** - the trigger housing the condition, the conditional statement, and 4 actions. 1 action to set the variable's comparison target address (either constant or another variable), 1 action to set the condition and comparison type (due to overlap with SetDeaths action we need to set this every time in both comparison and setting anyway), 2 actions to set the branch targets, and 1 action to self-modify the target to the true branch when the condition is met.
