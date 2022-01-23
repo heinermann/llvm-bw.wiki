@@ -57,6 +57,10 @@ A |= Constant -> A = Constant with mask of Constant
 - `A ^= B` -> 3T10A - Set fastvar target and modifier to add (2A). Set fastvar mask to b01010101 and jump address (1T2A), jump to fastvar assignment (1T1A). Set fastvar mask to b10101010 and jump address (2A), jump to fastvar assignment (1T1A).
 - `A = B ^ Constant` -> 1T6A - Copy B to A and apply above.
 
+### XNor
+
+- `A ^= Constant` -> 2A - Add ~constant with mask b01010101, add ~constant again with mask b10101010.
+
 
 ### Shift left
 
