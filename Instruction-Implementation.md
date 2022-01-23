@@ -111,9 +111,9 @@ Costs (32-n)T(32-n)C(32-n+1)A
 
 ### Method 3: In-place arithmetic (mem by a constant)
 1. For each bit shifted (from highest to lowest):
-  1. Set the range [destination bit, source bit) to 0 using a mask. (source bit excluded)
-  2. Add b0111... (destination bit = 0, followed by n ones until the source bit) with mask of b11...n in [destination bit, source bit].
-  3. Repeat until source bit at position 0.
+    1. Set the range [destination bit, source bit) to 0 using a mask. (source bit excluded)
+    2. Add b0111... (destination bit = 0, followed by n ones until the source bit) with mask of b11...n in [destination bit, source bit].
+    3. Repeat until source bit at position 0.
 2. Set right-most n bits to 0 with a mask.
 
 This costs (2(32-n)+1)A since you can just run all these actions in a single shared trigger.
@@ -148,8 +148,8 @@ Abuse the property of never dipping below zero in subtraction to bit shift effic
 
 1. Set the lowest n bits to 0.
 2. For each bit shifted (from lowest to highest):
-  1. Subtract b0111... (source bit = 0, followed by n ones until the destination bit) with mask of b11...n in [source bit, destination bit].
-  2. Repeat until source bit at position 31.
+    1. Subtract b0111... (source bit = 0, followed by n ones until the destination bit) with mask of b11...n in [source bit, destination bit].
+    2. Repeat until source bit at position 31.
 
 This is a pretty effective (32-n + 1)A.
 
