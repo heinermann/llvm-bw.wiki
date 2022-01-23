@@ -6,9 +6,9 @@ Deaths subtraction is unsigned. If the result of unsigned subtraction were to be
 ## Negation
 Since it is not possible to subtract the variable from 0 (result would be 0 because of a BW check), we need to do `~V + 1`.
 
-- `B = -A -> B = ~A + 1` -> 1T6A - Same as bitwise not with extra addition.
+- `B = -A -> B = ~A + 1` -> 1T6A - Same as bitwise not with extra +1.
 - ~~`A = -A -> B = ~A + 1; A = B` -> 2T10A (1T6A + 1T4A) - Same as above but copy B back to A.~~
-- `A = -A` -> 3A - Same as bitwise not with extra addition.
+- `A = -A` -> 3A - Same as bitwise not with extra +1.
 
 ## Bitwise Operators
 
