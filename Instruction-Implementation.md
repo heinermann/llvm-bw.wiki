@@ -178,3 +178,12 @@ Perform load from memory w/ bitwise not, add 1. 32T32C33A
 
 ## Multiplication
 This would be a combination of bitwise shift left, with addition. Needs more thought.
+
+## Additional References
+- [6502 Maths](https://codebase64.org/doku.php?id=base:6502_6510_maths)
+- [Reciprocal Multiplication, a tutorial](http://homepage.divms.uiowa.edu/~jones/bcd/divide.html)
+- [The Entire World of Bit Twiddling Hacks](https://homolog.us/blogs/bioinfo/2014/12/04/the-entire-world-of-bit-twiddling-hacks/)
+    - [Standford Bit Twiddling Hacks](http://graphics.stanford.edu/~seander/bithacks.html)
+    - [The Aggregate Magic Algorithms](http://aggregate.org/MAGIC/#Bit%20Reversal)
+    - [JJ's Source for Low Level Binary Functions](https://jjj.de/bitwizardry/bitwizardrypage.html)
+    - [HAKMEM](http://www.inwap.com/pdp10/hbaker/hakmem/hakmem.html)
