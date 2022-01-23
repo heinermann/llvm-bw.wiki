@@ -15,7 +15,7 @@ Since it is not possible to subtract the variable from 0 (result would be 0 beca
 ### Not
 We can subtract the variable from 0xFFFFFFFF to get a bitwise not.
 
-- `B = ~A` -> 1T5A - 1 action for setting B to 0xFFFFFFFF, 1T4A for variable op
+- `B = ~A` -> 1T5A - 1 action for setting B to 0xFFFFFFFF, 1T4A for variable op (subtraction)
 - ~~`A = ~A -> B = ~A; A = B` -> 2T9A (1T5A + 1T4A) - Same as above but also needs to copy B back to A. (see variable assignment)~~
 - `A = ~A` -> 2A - Add 0xFFFFFFFF with mask b101010..., add 0xFFFFFFFF with mask b010101...
 
