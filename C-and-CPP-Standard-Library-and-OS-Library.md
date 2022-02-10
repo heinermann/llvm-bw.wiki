@@ -40,7 +40,12 @@ fstreams can be done as an in-memory filesystem. ostream can be DisplayTextMessa
 
 ## Windows & OS
 ### GetTickCount
-~~`0x0051CE8C lastInputTickCount` gives `-GetTickCount()` updates every 10ms. Implementing OS level GetTickCount would be to read this and negate it w/ 32T32C33A. This is the most accurate clock we have access to for `std::chrono::steady_clock` and `std::chrono::high_resolution_clock`.~~ Unfortunately this is not usable since GetTickCount() is not synchronized between players, which would cause a desync. The alternative is to use `frameCount * gameSpeedMsPerFrame[gameSpeed]` or possibly just `frameCount * 42` assuming fastest speed.
+
+#### Safe (Synced)
+Use `frameCount * gameSpeedMsPerFrame[gameSpeed]` or possibly just `frameCount * 42` assuming fastest speed.
+
+#### Unsafe (Desynced, good for single player maps)
+`0x0051CE8C lastInputTickCount` gives `-GetTickCount()` updates every 10ms. Implementing OS level GetTickCount would be to read this and negate it w/ 3A. This is the most accurate clock we have access to for `std::chrono::steady_clock` and `std::chrono::high_resolution_clock`.
 
 ### GetKeyState
 `0x00596A18 VK_Array` gives key state for 256 VKeys. _Warning: This is client specific and needs to be synchronized with the other players somehow._
@@ -49,4 +54,4 @@ fstreams can be done as an in-memory filesystem. ostream can be DisplayTextMessa
 `0x006cddc4 MousePointer` gives the cursor position. _Warning: This is client specific and needs to be synchronized with the other players somehow._
 
 ### Playing Sounds
-`PlayWAV` trigger action.
+`PlayWAV` trigger action can play `.wav` and `.ogg` files.
