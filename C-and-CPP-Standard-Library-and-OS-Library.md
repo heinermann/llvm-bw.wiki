@@ -26,7 +26,7 @@ This saves us from having to implement `rand()` ourselves. The RNG can be increm
 `srand()` can be implemented by overwriting the current random number.
 
 
-### std::clock, <chrono>
+### std::clock, <chrono>, <ctime>
 elapsedTime is a low resolution clock which ticks up every 15 frames, but trivial to query compared to other timers since it is a built-in condition, may not want to use it normally however. countdownTimer ticks down at the same rate but maps may utilize this so it should be left untouched.
 
 `0x006D0F38 replay_gameInit_randomSeed` from the replay header contains the initial random seed, which is actually the result of `std::time(0)` - the number of seconds since 1970-01-01. From here we can take the tick count from frame 1 and roughly compute (with GetTickCount()) a `std::chrono::system_clock` and provide `std::time`.
@@ -35,8 +35,23 @@ elapsedTime is a low resolution clock which ticks up every 15 frames, but trivia
 
 The limitation is that the clock does not update while triggers are being executed. 
 
-### Streams
-fstreams can be done as an in-memory filesystem. ostream can be DisplayTextMessage. istream can be reading player sent messages (may have an issue discerning what was printed vs what is being read in for some cases).
+### Filesystem
+Can use an in-memory filesystem with special mechanism to refer to `staredit\scenario.chk`.
+
+### iostream
+ostream can be DisplayTextMessage. istream can be reading player sent messages (may have an issue discerning what was printed vs what is being read in for some cases).
+
+### Exceptions
+There is no support for such mechanisms and this could simply be disabled.
+
+### Threading
+There is no threading support, this could be faked in a single thread though.
+
+### Memory Allocation
+Using a static memory pool predetermined by the map. This works the same way in many cartridge based video games.
+
+### Signals
+Signals don't even work correctly in MSVC, so it shouldn't be an issue.
 
 ## Windows & OS
 ### GetTickCount
