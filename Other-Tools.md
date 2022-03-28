@@ -9,4 +9,13 @@
 * [ChkDraft](https://github.com/jjf28/Chkdraft/) - An open-source map editor based on Scmdraft.
 
 ## LLVM Backends
+* [C](https://github.com/draperlaboratory/llvm-cbe/tree/master/lib/Target/CBackend)
+* [Cpu0](https://github.com/P2Tree/LLVM_for_cpu0/tree/main/llvm/lib/Target/Cpu0)
+* [DCPU16](https://github.com/llvm-dcpu16/llvm-dcpu16/tree/dcpu16/lib/Target/DCPU16)
+* [ELVM](https://github.com/shinh/llvm/tree/elvm/lib/Target/ELVM)
 * [Leros](https://github.com/leros-dev/leros-llvm/tree/master/lib/Target/Leros) - Architecture with about 19 instructions or something.
+* [OR1k](https://github.com/skristiansson/llvm-or1k/tree/master/lib/Target/OR1K)
+* [SPIRV](https://github.com/KhronosGroup/LLVM-SPIRV-Backend/tree/feature/spirv-backend-llvm14/llvm/lib/Target/SPIRV)
+* [Z80](https://github.com/earl1k/llvm-z80/tree/z80/lib/Target/Z80)
+
+May want to check out Lanai (well commented).
