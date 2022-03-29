@@ -15,6 +15,7 @@
 * [ELVM](https://github.com/shinh/llvm/tree/elvm/lib/Target/ELVM)
 * [Leros](https://github.com/leros-dev/leros-llvm/tree/master/lib/Target/Leros) - Architecture with about 19 instructions or something.
 * [OR1k](https://github.com/skristiansson/llvm-or1k/tree/master/lib/Target/OR1K)
+* [RISCW](https://github.com/andresag01/llvm-project/tree/llvm-backend-riscw/llvm/lib/Target/RISCW)
 * [SPIRV](https://github.com/KhronosGroup/LLVM-SPIRV-Backend/tree/feature/spirv-backend-llvm14/llvm/lib/Target/SPIRV)
 * [Z80](https://github.com/earl1k/llvm-z80/tree/z80/lib/Target/Z80)
 
